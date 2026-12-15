@@ -39,3 +39,9 @@ variable "football_data_api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "image_tag" {
+  description = "Etiqueta inmutable de las imágenes Docker desplegadas"
+  type        = string
+  default     = "latest"
+}

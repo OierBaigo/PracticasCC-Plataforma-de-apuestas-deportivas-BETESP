@@ -1,21 +1,14 @@
 data "azurerm_subscription" "current" {}
 
-resource "azurerm_resource_group" "main" {
-  name     = var.resource_group_name
-  location = var.location
-
-  tags = {
-    project     = "BETESP"
-    environment = "development"
-    managed_by  = "Terraform"
-  }
+data "azurerm_resource_group" "main" {
+  name = var.resource_group_name
 }
 
 module "network" {
   source = "./modules/network"
 
   location            = var.location
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   vnet_address_space  = var.vnet_address_space
 }
 
@@ -23,7 +16,7 @@ module "database" {
   source = "./modules/database"
 
   location            = var.location
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   subnet_id           = module.network.postgres_subnet_id
 
   administrator_login    = var.postgres_admin_login
@@ -36,7 +29,7 @@ module "container_apps" {
   source = "./modules/container_apps"
 
   location                 = var.location
-  resource_group_name      = azurerm_resource_group.main.name
+  resource_group_name      = data.azurerm_resource_group.main.name
   infrastructure_subnet_id = module.network.container_apps_subnet_id
   postgres_fqdn            = module.database.private_ip
   postgres_admin_login     = var.postgres_admin_login
@@ -46,23 +39,23 @@ module "container_apps" {
 
   apps = {
     userservice = {
-      image = "ghcr.io/oierbaigo/betesp-user-service:latest"
+      image = "ghcr.io/oierbaigo/betesp-user-service:${var.image_tag}"
       port  = 8081
     }
     matchservice = {
-      image = "ghcr.io/oierbaigo/betesp-match-service:latest"
+      image = "ghcr.io/oierbaigo/betesp-match-service:${var.image_tag}"
       port  = 8082
     }
     oddsservice = {
-      image = "ghcr.io/oierbaigo/betesp-odds-service:latest"
+      image = "ghcr.io/oierbaigo/betesp-odds-service:${var.image_tag}"
       port  = 8083
     }
     betsservice = {
-      image = "ghcr.io/oierbaigo/betesp-bets-service:latest"
+      image = "ghcr.io/oierbaigo/betesp-bets-service:${var.image_tag}"
       port  = 8084
     }
     settlementservice = {
-      image = "ghcr.io/oierbaigo/betesp-settlement-service:latest"
+      image = "ghcr.io/oierbaigo/betesp-settlement-service:${var.image_tag}"
       port  = 8085
     }
   }
