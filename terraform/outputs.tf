@@ -17,3 +17,8 @@ output "container_app_urls" {
   description = "Direcciones internas de los microservicios"
   value       = module.container_apps.app_fqdns
 }
+
+output "deployed_image_tag" {
+  description = "Etiqueta de las imágenes desplegadas actualmente"
+  value       = var.image_tag
+}

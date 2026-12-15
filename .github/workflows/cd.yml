@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy to Azure
+    name: Audit and deploy to Azure
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
@@ -44,3 +44,59 @@ jobs:
       - name: Terraform validation
         working-directory: terraform
         run: terraform validate
+
+      - name: Infrastructure drift audit
+        working-directory: terraform
+        env:
+          TF_VAR_postgres_admin_password: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          TF_VAR_jwt_secret: ${{ secrets.JWT_SECRET }}
+          TF_VAR_football_data_api_key: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          NEW_TAG="sha-${SOURCE_SHA:0:7}"
+
+          echo "Nueva etiqueta: $NEW_TAG"
+
+          STATE_RESOURCES="$(terraform state list)"
+
+          if [ -z "$STATE_RESOURCES" ]; then
+            echo "Primer despliegue: no hay recursos en el estado."
+          else
+            echo "Recuperando la etiqueta desplegada anteriormente..."
+
+            if ! PREVIOUS_TAG="$(terraform output -raw deployed_image_tag 2>/dev/null)"; then
+              echo "ERROR: Hay recursos en el estado, pero no se encuentra deployed_image_tag."
+              exit 1
+            fi
+
+            echo "Etiqueta anterior: $PREVIOUS_TAG"
+
+            echo "Auditando posibles cambios manuales..."
+
+            set +e
+            TF_VAR_image_tag="$PREVIOUS_TAG" terraform plan -input=false -detailed-exitcode
+            PLAN_EXIT_CODE=$?
+            set -e
+
+            if [ "$PLAN_EXIT_CODE" -eq 1 ]; then
+              echo "ERROR: Terraform ha fallado durante la auditoría."
+              exit 1
+            elif [ "$PLAN_EXIT_CODE" -eq 2 ]; then
+              echo "ERROR: Se han detectado cambios en la infraestructura."
+              echo "Se detiene el despliegue para evitar sobrescribirlos."
+              exit 1
+            elif [ "$PLAN_EXIT_CODE" -eq 0 ]; then
+              echo "Auditoría correcta: no se detectan cambios inesperados."
+            fi
+          fi
+
+          echo "TF_VAR_image_tag=$NEW_TAG" >> "$GITHUB_ENV"
+
+      - name: Deploy infrastructure and applications
+        working-directory: terraform
+        env:
+          TF_VAR_postgres_admin_password: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          TF_VAR_jwt_secret: ${{ secrets.JWT_SECRET }}
+          TF_VAR_football_data_api_key: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+        run: terraform apply -auto-approve -input=false
