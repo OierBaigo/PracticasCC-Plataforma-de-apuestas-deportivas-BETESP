@@ -45,3 +45,9 @@ variable "image_tag" {
   type        = string
   default     = "latest"
 }
+
+variable "source_commit_sha" {
+  description = "Commit del repositorio utilizado para el despliegue"
+  type        = string
+  default     = "local"
+}

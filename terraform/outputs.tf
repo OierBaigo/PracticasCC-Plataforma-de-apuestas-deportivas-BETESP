@@ -22,3 +22,8 @@ output "deployed_image_tag" {
   description = "Etiqueta de las imágenes desplegadas actualmente en Azure Container Apps"
   value       = var.image_tag
 }
+
+output "deployed_source_sha" {
+  description = "Commit del código fuente desplegado actualmente"
+  value       = var.source_commit_sha
+}
