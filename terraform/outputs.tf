@@ -19,6 +19,6 @@ output "container_app_urls" {
 }
 
 output "deployed_image_tag" {
-  description = "Etiqueta de las imágenes desplegadas actualmente"
+  description = "Etiqueta de las imágenes desplegadas actualmente en Azure Container Apps"
   value       = var.image_tag
 }
