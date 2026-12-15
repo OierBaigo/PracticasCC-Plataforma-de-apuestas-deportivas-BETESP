@@ -167,5 +167,6 @@ resource "azurerm_container_app" "apps" {
     project     = "BETESP"
     environment = "development"
     managed_by  = "Terraform"
+    reconciler_test = "true"
   }
 }

@@ -75,45 +75,45 @@ jobs:
             fi
 
             if ! PREVIOUS_SHA="$(terraform output -raw deployed_source_sha 2>/dev/null)"; then
-              echo "TRANSICION: Todavia no existe deployed_source_sha."
-              echo "Se omitira la auditoria antigua una sola vez."
-              echo "El apply guardara el SHA de este despliegue."
+              echo "ERROR: No se encuentra deployed_source_sha en el estado remoto."
+              echo "Se detiene el despliegue por seguridad."
+              exit 1
+            fi
+
+            echo "Etiqueta anterior: $PREVIOUS_TAG"
+            echo "Commit anterior: $PREVIOUS_SHA"
+
+            echo "Recuperando el codigo Terraform anterior..."
+
+            git worktree add --detach "$RUNNER_TEMP/betesp-previous" "$PREVIOUS_SHA"
+
+            echo "Inicializando Terraform anterior..."
+
+            cd "$RUNNER_TEMP/betesp-previous/terraform"
+            terraform init -input=false
+
+            echo "Auditando la infraestructura..."
+
+            set +e
+            TF_VAR_image_tag="$PREVIOUS_TAG" \
+            TF_VAR_source_commit_sha="$PREVIOUS_SHA" \
+            terraform plan -input=false -detailed-exitcode
+
+            PLAN_EXIT_CODE=$?
+            set -e
+
+            if [ "$PLAN_EXIT_CODE" -eq 1 ]; then
+              echo "ERROR: Terraform ha fallado durante la auditoria."
+              exit 1
+            elif [ "$PLAN_EXIT_CODE" -eq 2 ]; then
+              echo "ERROR: Se han detectado cambios manuales en Azure."
+              echo "Se detiene el despliegue."
+              exit 1
+            elif [ "$PLAN_EXIT_CODE" -eq 0 ]; then
+              echo "Auditoria correcta: no hay drift."
             else
-              echo "Etiqueta anterior: $PREVIOUS_TAG"
-              echo "Commit anterior: $PREVIOUS_SHA"
-
-              echo "Recuperando el codigo Terraform anterior..."
-
-              git worktree add --detach "$RUNNER_TEMP/betesp-previous" "$PREVIOUS_SHA"
-
-              echo "Inicializando Terraform anterior..."
-
-              cd "$RUNNER_TEMP/betesp-previous/terraform"
-              terraform init -input=false
-
-              echo "Auditando la infraestructura..."
-
-              set +e
-              TF_VAR_image_tag="$PREVIOUS_TAG" \
-              TF_VAR_source_commit_sha="$PREVIOUS_SHA" \
-              terraform plan -input=false -detailed-exitcode
-
-              PLAN_EXIT_CODE=$?
-              set -e
-
-              if [ "$PLAN_EXIT_CODE" -eq 1 ]; then
-                echo "ERROR: Terraform ha fallado durante la auditoria."
-                exit 1
-              elif [ "$PLAN_EXIT_CODE" -eq 2 ]; then
-                echo "ERROR: Se han detectado cambios manuales en Azure."
-                echo "Se detiene el despliegue."
-                exit 1
-              elif [ "$PLAN_EXIT_CODE" -eq 0 ]; then
-                echo "Auditoria correcta: no hay drift."
-              else
-                echo "ERROR: Codigo de salida inesperado: $PLAN_EXIT_CODE"
-                exit 1
-              fi
+              echo "ERROR: Codigo de salida inesperado: $PLAN_EXIT_CODE"
+              exit 1
             fi
           fi
 
