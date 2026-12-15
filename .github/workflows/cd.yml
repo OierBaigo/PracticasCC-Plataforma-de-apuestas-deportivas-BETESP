@@ -7,10 +7,16 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_run_id:
+        description: "ID de la ejecución de BETESP CD que contiene el plan de destrucción"
+        required: true
+        type: string
 
 permissions:
   contents: read
   id-token: write
+  actions: read
 
 jobs:
   deploy:
@@ -128,7 +134,25 @@ jobs:
           TF_VAR_jwt_secret: ${{ secrets.JWT_SECRET }}
           TF_VAR_football_data_api_key: ${{ secrets.FOOTBALL_DATA_API_KEY }}
         run: terraform apply -auto-approve -input=false
-  
+
+      - name: Generate destruction plan
+        working-directory: terraform
+        env:
+          TF_VAR_postgres_admin_password: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          TF_VAR_jwt_secret: ${{ secrets.JWT_SECRET }}
+          TF_VAR_football_data_api_key: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+        run: |
+          terraform plan -destroy -input=false -out=destroy.tfplan
+          terraform show -no-color destroy.tfplan > destroy-plan.txt
+
+      - name: Upload destruction plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: betesp-destroy-plan
+          path: |
+            terraform/destroy.tfplan
+            terraform/destroy-plan.txt
+          retention-days: 30
 
   destroy:
     name: Destroy Azure infrastructure
@@ -159,19 +183,13 @@ jobs:
         working-directory: terraform
         run: terraform init -input=false
 
-      - name: Terraform Validate
-        working-directory: terraform
-        run: terraform validate
-
-      - name: Plan infrastructure destruction
-        working-directory: terraform
-        env:
-          TF_VAR_postgres_admin_password: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
-          TF_VAR_jwt_secret: ${{ secrets.JWT_SECRET }}
-          TF_VAR_football_data_api_key: ${{ secrets.FOOTBALL_DATA_API_KEY }}
-        run: |
-          terraform plan -destroy -input=false -out=destroy.tfplan
-          terraform show -no-color destroy.tfplan
+      - name: Download destruction plan
+        uses: actions/download-artifact@v4
+        with:
+          name: betesp-destroy-plan
+          run-id: ${{ inputs.deploy_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: terraform
 
       - name: Apply destruction
         working-directory: terraform
