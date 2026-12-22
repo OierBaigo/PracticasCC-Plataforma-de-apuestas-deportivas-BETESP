@@ -1,4 +1,3 @@
-
 locals {
   app_environment = {
     userservice = [
@@ -15,7 +14,7 @@ locals {
       },
       {
         name  = "SETTLEMENT_SERVICE_BASE_URL"
-        value = "http://ca-settlementservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-settlementservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
@@ -26,7 +25,7 @@ locals {
       },
       {
         name  = "MATCH_SERVICE_BASE_URL"
-        value = "http://ca-matchservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
@@ -37,26 +36,56 @@ locals {
       },
       {
         name  = "MATCH_SERVICE_BASE_URL"
-        value = "http://ca-matchservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "ODDS_SERVICE_BASE_URL"
-        value = "http://ca-oddsservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-oddsservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "USER_SERVICE_BASE_URL"
-        value = "http://ca-userservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
     settlementservice = [
       {
         name  = "BET_SERVICE_BASE_URL"
-        value = "http://ca-betsservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-betsservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "USER_SERVICE_BASE_URL"
-        value = "http://ca-userservice.${azurerm_container_app_environment.main.default_domain}"
+        value = "http://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
+      }
+    ]
+
+    gatewayservice = [
+      {
+        name  = "USER_SERVICE_URL"
+        value = "http://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
+      },
+      {
+        name  = "MATCH_SERVICE_URL"
+        value = "http://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
+      },
+      {
+        name  = "ODDS_SERVICE_URL"
+        value = "http://ca-oddsservice.internal.${azurerm_container_app_environment.main.default_domain}"
+      },
+      {
+        name  = "BETS_SERVICE_URL"
+        value = "http://ca-betsservice.internal.${azurerm_container_app_environment.main.default_domain}"
+      },
+      {
+        name  = "FRONTEND_ORIGIN"
+        value = "https://ca-frontend.${azurerm_container_app_environment.main.default_domain}"
+      }
+    ]
+
+    frontend = [
+      {
+        name  = "API_URL"
+        value = "https://ca-gatewayservice.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
   }
@@ -117,19 +146,50 @@ resource "azurerm_container_app" "apps" {
       cpu    = 0.25
       memory = "0.5Gi"
 
-      env {
-        name  = "SPRING_DATASOURCE_USERNAME"
-        value = var.postgres_admin_login
+      dynamic "env" {
+        for_each = contains([
+          "userservice",
+          "matchservice",
+          "oddsservice",
+          "betsservice",
+          "settlementservice"
+        ], each.key) ? [1] : []
+
+        content {
+          name  = "SPRING_DATASOURCE_USERNAME"
+          value = var.postgres_admin_login
+        }
       }
 
-      env {
-        name        = "SPRING_DATASOURCE_PASSWORD"
-        secret_name = "postgres-password"
+      dynamic "env" {
+        for_each = contains([
+          "userservice",
+          "matchservice",
+          "oddsservice",
+          "betsservice",
+          "settlementservice"
+        ], each.key) ? [1] : []
+
+        content {
+          name        = "SPRING_DATASOURCE_PASSWORD"
+          secret_name = "postgres-password"
+        }
       }
 
-      env {
-        name        = "JWT_SECRET"
-        secret_name = "jwt-secret"
+      dynamic "env" {
+        for_each = contains([
+          "userservice",
+          "matchservice",
+          "oddsservice",
+          "betsservice",
+          "settlementservice",
+          "gatewayservice"
+        ], each.key) ? [1] : []
+
+        content {
+          name        = "JWT_SECRET"
+          secret_name = "jwt-secret"
+        }
       }
 
       dynamic "env" {
@@ -153,7 +213,7 @@ resource "azurerm_container_app" "apps" {
   }
 
   ingress {
-    external_enabled = false
+    external_enabled = each.value.external_enabled
     target_port      = each.value.port
     transport        = "http"
 
@@ -164,9 +224,9 @@ resource "azurerm_container_app" "apps" {
   }
 
   tags = {
-    project     = "BETESP"
-    environment = "development"
-    managed_by  = "Terraform"
+    project         = "BETESP"
+    environment     = "development"
+    managed_by      = "Terraform"
     reconciler_test = "true"
   }
 }

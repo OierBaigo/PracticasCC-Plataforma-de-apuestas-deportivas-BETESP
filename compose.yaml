@@ -114,6 +114,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      FRONTEND_ORIGIN: http://localhost:5173
       JWT_SECRET: ${JWT_SECRET}
       USER_SERVICE_URL: http://userservice:8081
       MATCH_SERVICE_URL: http://matchservice:8082
@@ -129,13 +130,12 @@ services:
       - betesp-backend
 
   frontend:
-    build:
-      context: ./Frontend
-      args:
-        VITE_API_URL: http://localhost:8080
+    build: ./Frontend
     container_name: betesp-frontend
     ports:
       - "5173:8080"
+    environment:
+      API_URL: http://localhost:8080
     depends_on:
       - gatewayservice
     networks:

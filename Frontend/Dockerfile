@@ -8,15 +8,17 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_API_URL=http://localhost:8080
 RUN npm run build
 
 FROM nginx:alpine
 
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 8080
+COPY docker-entrypoint.sh /docker-entrypoint.d/40-config.sh
 
-RUN sed -i 's/listen       80;/listen       8080;/' /etc/nginx/conf.d/default.conf
+RUN chmod +x /docker-entrypoint.d/40-config.sh \
+    && sed -i 's/listen       80;/listen       8080;/' /etc/nginx/conf.d/default.conf
+
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]

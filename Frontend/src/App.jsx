@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
-
+const API_URL =
+  window.__BETESP_CONFIG__?.API_URL ||
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:8080";
+  
 const RESULT_TYPES = {
   HOME_WIN: "1",
   DRAW: "X",

@@ -39,24 +39,39 @@ module "container_apps" {
 
   apps = {
     userservice = {
-      image = "ghcr.io/oierbaigo/betesp-user-service:${var.image_tag}"
-      port  = 8081
+      image            = "ghcr.io/oierbaigo/betesp-user-service:${var.image_tag}"
+      port             = 8081
+      external_enabled = false
     }
     matchservice = {
-      image = "ghcr.io/oierbaigo/betesp-match-service:${var.image_tag}"
-      port  = 8082
+      image            = "ghcr.io/oierbaigo/betesp-match-service:${var.image_tag}"
+      port             = 8082
+      external_enabled = false
     }
     oddsservice = {
-      image = "ghcr.io/oierbaigo/betesp-odds-service:${var.image_tag}"
-      port  = 8083
+      image            = "ghcr.io/oierbaigo/betesp-odds-service:${var.image_tag}"
+      port             = 8083
+      external_enabled = false
     }
     betsservice = {
-      image = "ghcr.io/oierbaigo/betesp-bets-service:${var.image_tag}"
-      port  = 8084
+      image            = "ghcr.io/oierbaigo/betesp-bets-service:${var.image_tag}"
+      port             = 8084
+      external_enabled = false
     }
     settlementservice = {
-      image = "ghcr.io/oierbaigo/betesp-settlement-service:${var.image_tag}"
-      port  = 8085
+      image            = "ghcr.io/oierbaigo/betesp-settlement-service:${var.image_tag}"
+      port             = 8085
+      external_enabled = false
+    }
+    gatewayservice = {
+      image            = "ghcr.io/oierbaigo/betesp-gateway-service:${var.image_tag}"
+      port             = 8080
+      external_enabled = true
+    }
+    frontend = {
+      image            = "ghcr.io/oierbaigo/betesp-frontend:${var.image_tag}"
+      port             = 8080
+      external_enabled = true
     }
   }
 }

@@ -12,8 +12,9 @@ variable "infrastructure_subnet_id" {
 
 variable "apps" {
   type = map(object({
-    image = string
-    port  = number
+    image            = string
+    port             = number
+    external_enabled = bool
   }))
 }
 
