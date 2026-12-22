@@ -14,7 +14,7 @@ locals {
       },
       {
         name  = "SETTLEMENT_SERVICE_BASE_URL"
-        value = "http://ca-settlementservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-settlementservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
@@ -25,7 +25,7 @@ locals {
       },
       {
         name  = "MATCH_SERVICE_BASE_URL"
-        value = "http://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
@@ -36,45 +36,45 @@ locals {
       },
       {
         name  = "MATCH_SERVICE_BASE_URL"
-        value = "http://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "ODDS_SERVICE_BASE_URL"
-        value = "http://ca-oddsservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-oddsservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "USER_SERVICE_BASE_URL"
-        value = "http://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
     settlementservice = [
       {
         name  = "BET_SERVICE_BASE_URL"
-        value = "http://ca-betsservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-betsservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "USER_SERVICE_BASE_URL"
-        value = "http://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
       }
     ]
 
     gatewayservice = [
       {
         name  = "USER_SERVICE_URL"
-        value = "http://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-userservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "MATCH_SERVICE_URL"
-        value = "http://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-matchservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "ODDS_SERVICE_URL"
-        value = "http://ca-oddsservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-oddsservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "BETS_SERVICE_URL"
-        value = "http://ca-betsservice.internal.${azurerm_container_app_environment.main.default_domain}"
+        value = "https://ca-betsservice.internal.${azurerm_container_app_environment.main.default_domain}"
       },
       {
         name  = "FRONTEND_ORIGIN"
