@@ -29,6 +29,8 @@ jobs:
             database: betesp_bets
           - service: SettlementService
             database: betesp_settlements
+          - service: GatewayService
+            database: betesp_users
 
     services:
       postgres:
@@ -72,6 +74,29 @@ jobs:
         run: ./mvnw -B clean verify
         working-directory: ${{ matrix.service }}
   
+  frontend-build:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: Frontend
+
+      - name: Build Frontend
+        run: npm run build
+        working-directory: Frontend
+  
   lint:
     name: Lint ${{ matrix.service }}
     runs-on: ubuntu-latest
@@ -85,6 +110,7 @@ jobs:
           - OddsService
           - BetsService
           - SettlementService
+          - GatewayService
 
     steps:
       - name: Checkout repository
@@ -117,6 +143,7 @@ jobs:
 
     needs:
       - build-and-test
+      - frontend-build
       - lint
 
     if: github.event_name != 'pull_request'
@@ -139,6 +166,10 @@ jobs:
             image: betesp-bets-service
           - service: SettlementService
             image: betesp-settlement-service
+          - service: GatewayService
+            image: betesp-gateway-service
+          - service: Frontend
+            image: betesp-frontend
 
     steps:
       - name: Checkout repository
