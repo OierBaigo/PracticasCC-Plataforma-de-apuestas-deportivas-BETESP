@@ -158,4 +158,11 @@ public class BetsService {
 	private boolean isBalanceStatusNotPending(Bet bet) {
 		return bet.getStatus() != BetStatus.PENDING;
 	}
+	
+	public List<BetResponse> getBetsByUser(Long userId) {
+	    return betRepository.findByUserIdOrderByCreatedAtDesc(userId)
+	            .stream()
+	            .map(this::toResponse)
+	            .toList();
+	}
 }

@@ -23,7 +23,7 @@ WORKDIR /app
 
 #Instalar curl para la verificación de salud
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl=8.18.0-1ubuntu2.8 \
+    && apt-get install -y --no-install-recommends curl=8.18.0-1ubuntu2.9 \
     && rm -rf /var/lib/apt/lists/*
 
 # Verificación de salud para asegurarse de que el servicio esté activo

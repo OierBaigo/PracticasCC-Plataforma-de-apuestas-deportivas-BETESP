@@ -31,6 +31,11 @@ public class BetController {
         return bettingService.createBet(userId, request);
     }
     
+    @GetMapping("/me")
+    public List<BetResponse> getMyBets(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
+        return bettingService.getBetsByUser(userId);
+    }
 
 	@GetMapping("/internal/match/{matchId}")
 	public List<BetResponse> getPendingBetsByMatch(@PathVariable Long matchId) {

@@ -44,6 +44,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/odds/**").authenticated()
                 .anyRequest().hasAnyRole("ADMIN", "SERVICE")
             )
             .oauth2ResourceServer(oauth2 -> oauth2
